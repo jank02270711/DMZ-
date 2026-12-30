@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おみくじ</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #eeeeee;
+  font-family: sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #333;
+}
+
+.game {
+  width: 100%;
+  max-width: 400px;
+  padding: 25px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 27px;
+  margin-bottom: 45px;
+}
+
+.box {
+  width: 170px;
+  height: 190px;
+  margin: 0 auto 35px;
+  background: #a83232;
+  border: 6px solid #762020;
+  border-radius: 12px 12px 20px 20px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 9px 0 #632020;
+}
+
+.box::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: -12px;
+  width: 182px;
+  height: 30px;
+  background: #762020;
+  border: 5px solid #521919;
+  border-radius: 6px;
+}
+
+.box::after {
+  content: "";
+  position: absolute;
+  top: 40px;
+  width: 90px;
+  height: 12px;
+  background: #521919;
+  border-radius: 5px;
+}
+
+.box-label {
+  color: white;
+  font-size: 22px;
+  font-weight: bold;
+  writing-mode: vertical-rl;
+  letter-spacing: 5px;
+  margin-top: 25px;
+}
+
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-7deg); }
+  80% { transform: rotate(7deg); }
+  100% { transform: rotate(0); }
+}
+
+button {
+  background: #333;
+  color: white;
+  border: none;
+  padding: 15px 40px;
+  border-radius: 8px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.result {
+  margin-top: 30px;
+  min-height: 130px;
+}
+
+.paper {
+  background: white;
+  border: 2px solid #ccc;
+  width: 190px;
+  margin: 0 auto;
+  padding: 20px 10px;
+  box-shadow: 0 3px 8px #0001;
+  animation: appear 0.4s ease-out;
+  overflow-wrap: anywhere;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.paper h2 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+
+.paper p {
+  font-size: 12px;
+  color: #777;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+  <h1>おみくじ</h1>
+
+  <div class="box" id="box">
+    <div class="box-label">御神籤</div>
+  </div>
+
+  <button id="drawButton" onclick="drawFortune()">
+    おみくじを引く
+  </button>
+
+  <div class="result" id="result"></div>
+
+</div>
+
+<script>
+const fortunes = [
+  {
+    name: "汚染コンテナ",
+    message: "汚染された何かが眠っている……。",
+    color: "#795548",
+    probability: 5
+  },
+  {
+    name: "ナノ構造合金",
+    message: "貴重な素材を手に入れた！",
+    color: "#607d8b",
+    probability: 20
+  },
+  {
+    name: "医療キット",
+    message: "これでまだ戦える！",
+    color: "#388e3c",
+    probability: 35
+  },
+  {
+    name: "サバイバーボックス",
+    message: "生き残るための物資を確保！",
+    color: "#777777",
+    probability: 25
+  },
+  {
+    name: "鬼将軍到来！！",
+    message: "逃げろ！！何かが来るぞ！！",
+    color: "#c62828",
+    probability: 15
+  }
+];
+
+let drawing = false;
+
+function getRandomFortune() {
+  const total = fortunes.reduce(
+    (sum, fortune) => sum + fortune.probability,
+    0
+  );
+
+  let random = Math.random() * total;
+
+  for (const fortune of fortunes) {
+    random -= fortune.probability;
+
+    if (random < 0) {
+      return fortune;
+    }
+  }
+
+  return fortunes[fortunes.length - 1];
+}
+
+function drawFortune() {
+  if (drawing) return;
+
+  drawing = true;
+
+  const box = document.getElementById("box");
+  const button = document.getElementById("drawButton");
+  const result = document.getElementById("result");
+
+  button.disabled = true;
+  result.innerHTML = "";
+
+  box.classList.remove("shake");
+
+  void box.offsetWidth;
+
+  box.classList.add("shake");
+
+  setTimeout(() => {
+
+    const fortune = getRandomFortune();
+
+    result.innerHTML = `
+      <div class="paper">
+        <p>あなたの運勢は...</p>
+        <h2 style="color:${fortune.color}">
+          ${fortune.name}
+        </h2>
+        <p>${fortune.message}</p>
+      </div>
+    `;
+
+    button.disabled = false;
+    drawing = false;
+
+  }, 550);
+}
+</script>
+
+</body>
+</html>
